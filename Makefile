@@ -4,9 +4,9 @@
 -include .env
 -include .modulo.env
 
-# Parâmetros de configuração
-# Opções possíveis para dump: 5.0.0
-versao_dump=5.0.0
+# ParÃ¢metros de configuraÃ§Ã£o
+# OpÃ§Ãµes possÃ­veis para dump: 5.0.0 6.0.0
+versao_dump=6.0.0
 base = mysql
 
 ifndef SEI_HOST
@@ -36,9 +36,9 @@ RED=\033[0;31m
 NC=\033[0m
 YELLOW=\033[1;33m
 
-MENSAGEM_AVISO_MODULO = $(RED)[ATENÇÃO]:$(NC)$(YELLOW) Necessário configurar a chave de configuração do módulo no arquivo de configuração do SEI (ConfiguracaoSEI.php) e prover o modulo na pasta correta $(NC)\n               $(YELLOW)'Modulos' => array('MdWsSeiRest' => 'mod-wssei') $(NC)
-MENSAGEM_AVISO_ENV = $(RED)[ATENÇÃO]:$(NC)$(YELLOW) Configurar parâmetros de autenticação do ambiente de testes do módulo de WSSEI no arquivo .modulo.env $(NC)
-MENSAGEM_AVISO_FONTES = $(RED)[ATENÇÃO]:$(NC)$(YELLOW) Nao foi possivel localizar o fonte do Super. Verifique o valor SEI_PATH no arquivo .env $(NC)
+MENSAGEM_AVISO_MODULO = $(RED)[ATENÃÃO]:$(NC)$(YELLOW) NecessÃ¡rio configurar a chave de configuraÃ§Ã£o do mÃ³dulo no arquivo de configuraÃ§Ã£o do SEI (ConfiguracaoSEI.php) e prover o modulo na pasta correta $(NC)\n               $(YELLOW)'Modulos' => array('MdWsSeiRest' => 'mod-wssei') $(NC)
+MENSAGEM_AVISO_ENV = $(RED)[ATENÃÃO]:$(NC)$(YELLOW) Configurar parÃ¢metros de autenticaÃ§Ã£o do ambiente de testes do mÃ³dulo de WSSEI no arquivo .modulo.env $(NC)
+MENSAGEM_AVISO_FONTES = $(RED)[ATENÃÃO]:$(NC)$(YELLOW) Nao foi possivel localizar o fonte do Super. Verifique o valor SEI_PATH no arquivo .env $(NC)
 
 CMD_CURL_SUPER_LOGIN = curl -s -L $(SEI_HOST)/sei | grep -q "input.*txtUsuario.*"
 
@@ -47,7 +47,7 @@ Leia o arquivo README relacionado aos testes.
 O arquivo encontra-se nesse repositorio na pasta de testes funcionais.
 
 Existem orientacoes para o teste que estao definidas no README que se nao forem
-obedecidas, o teste falhará.
+obedecidas, o teste falharÃ¡.
 
 Pressione y para continuar [y/n]...
 endef
@@ -94,12 +94,12 @@ dist: clean cria_json_compatibilidade ## Gera o pacote de distribuicao para o Su
 	@rm -rf $(SEI_MODULO_DIR)/scripts
 	@cd dist/ && zip -r $(MODULO_COMPACTADO) INSTALACAO.md ATUALIZACAO.md NOTAS_VERSAO.md compatibilidade.json sei/ sip/	
 	@rm -rf dist/sei dist/sip dist/INSTALACAO.md dist/ATUALIZACAO.md
-	@echo "Construção do pacote de distribuição finalizada com sucesso"
+	@echo "ConstruÃ§Ã£o do pacote de distribuiÃ§Ã£o finalizada com sucesso"
 
 
-clean: ## Limpa o diretório contendo arquivos temporários de construção do pacote de distribuição
+clean: ## Limpa o diretÃ³rio contendo arquivos temporÃ¡rios de construÃ§Ã£o do pacote de distribuiÃ§Ã£o
 	@rm -rf dist
-	@echo "Limpeza do diretório de distribuição do realizada com sucesso"
+	@echo "Limpeza do diretÃ³rio de distribuiÃ§Ã£o do realizada com sucesso"
 
 
 .env:
@@ -139,16 +139,16 @@ check-module-config:
 
 check-super-isalive: ## Target de apoio. Acessa o Super e verifica se esta respondendo a tela de login
 	@echo ""
-	@echo "$(WARNING)Aguardando inicialização do ambiente de desenvolvimento...$(NC)"
+	@echo "$(WARNING)Aguardando inicializaÃ§Ã£o do ambiente de desenvolvimento...$(NC)"
 	@for i in `seq 1 5`; do \
 	    echo "Tentativa $$i/5";  \
 		if $(CMD_CURL_SUPER_LOGIN); then \
-				echo 'Página de login carregada!' ; \
+				echo 'PÃ¡gina de login carregada!' ; \
 				break ; \
 		fi; \
 		sleep 5; \
 	done; \
-	if ! $(CMD_CURL_SUPER_LOGIN); then echo '$(ERROR)Ambiente de desenvolvimento não pôde ser carregado corretamente.$(NC)'; exit 1 ; fi;
+	if ! $(CMD_CURL_SUPER_LOGIN); then echo '$(ERROR)Ambiente de desenvolvimento nÃ£o pÃ´de ser carregado corretamente.$(NC)'; exit 1 ; fi;
 
 
 
@@ -158,18 +158,18 @@ prerequisites-up: .env .modulo.env check-super-path
 prerequisites-modulo-instalar: check-super-path check-module-config
 
 
-install: prerequisites-modulo-instalar ## Instala e atualiza as tabelas do módulo na base de dados do sistema
+install: prerequisites-modulo-instalar ## Instala e atualiza as tabelas do mÃ³dulo na base de dados do sistema
 	$(CMD_DOCKER_COMPOSE) exec -T -w /opt/sei/scripts/$(MODULO_PASTAS_CONFIG) httpd bash -c "$(CMD_INSTALACAO_SEI_MODULO)";
 	$(CMD_DOCKER_COMPOSE) exec -T -w /opt/sip/scripts/$(MODULO_PASTAS_CONFIG) httpd bash -c "$(CMD_INSTALACAO_SIP_MODULO)";
 	@echo "==================================================================================================="
 	@echo ""
-	@echo "Fim da instalação do módulo"
+	@echo "Fim da instalaÃ§Ã£o do mÃ³dulo"
 
 
-up: prerequisites-up  ## Inicia ambiente de desenvolvimento local (docker) no endereço http://localhost:8000
+up: prerequisites-up  ## Inicia ambiente de desenvolvimento local (docker) no endereÃ§o http://localhost:8000
 	$(CMD_DOCKER_COMPOSE) up -d
 
-update: ## Atualiza banco de dados através dos scripts de atualização do sistema
+update: ## Atualiza banco de dados atravÃ©s dos scripts de atualizaÃ§Ã£o do sistema
 	$(CMD_DOCKER_COMPOSE) run --rm -w /opt/sei/scripts/ httpd bash -c "$(CMD_INSTALACAO_SEI)"; true
 	$(CMD_DOCKER_COMPOSE) run --rm -w /opt/sip/scripts/ httpd bash -c "$(CMD_INSTALACAO_SIP)"; true
 	$(CMD_DOCKER_COMPOSE) run --rm -w /opt/sip/scripts/ httpd bash -c "$(CMD_INSTALACAO_RECURSOS_SEI)"; true
@@ -179,33 +179,45 @@ config: ## Configura o ambiente para outro banco de dados (mysql|sqlserver|oracl
 	@cp -f envs/$(base).env .env
 	@echo "Ambiente configurado para utilizar a base de dados $(base). (base=[mysql|oracle|sqlserver|postgresql])"
 
-down:  ## Interrompe execução do ambiente de desenvolvimento local em docker
+down:  ## Interrompe execuÃ§Ã£o do ambiente de desenvolvimento local em docker
 	$(CMD_DOCKER_COMPOSE) down
 
 
-restart: down up ## Reinicia execução do ambiente de desenvolvimento local em docker
+restart: down up ## Reinicia execuÃ§Ã£o do ambiente de desenvolvimento local em docker
 
 
-destroy:  ## Destrói ambiente de desenvolvimento local, junto com os dados armazenados em banco de dados
+destroy:  ## DestrÃ³i ambiente de desenvolvimento local, junto com os dados armazenados em banco de dados
 	$(CMD_DOCKER_COMPOSE) down --volumes
 
 #restore:
 #	@sleep 10s
 #	@cat tests/dumpWssei$(versao_dump).PreLoaded.dmp | docker exec -i $(shell docker ps --format "{{.Names}}" | grep database) /usr/bin/mysql -u root --password=P@ssword
 
+# para criar dump mysqldump -u root --password=P@ssword dumpWssei$(versao_dump).PreLoaded.dmp
 restore:
 	@sleep 10s
-	$(CMD_DOCKER_COMPOSE) run --rm -w /opt/sei/web/modulos/$(MODULO_NOME)/scripts httpd bash -c 'php -c /etc/php.ini /opt/sei/web/modulos/$(MODULO_NOME)/scripts/script_sei_db_dump.php'
-	@sleep 10s
-	$(CMD_DOCKER_COMPOSE) run --rm -w /opt/sei/web/modulos/$(MODULO_NOME)/scripts httpd bash -c 'php -c /etc/php.ini /opt/sei/web/modulos/$(MODULO_NOME)/scripts/script_sip_db_dump.php'
+	@cat tests/dumpWssei$(versao_dump).PreLoaded.dmp | docker exec -i $(shell docker ps --format "{{.Names}}" | grep database) /usr/bin/mysql -u root --password=P@ssword
 
-# Executa testes no postman. Necessário a variável NEWMAN_BASEURL apontando
+
+# roda apenas os testes, o ajuste de data inicial e a criacao do ambiente ja devem ter sido realizados
+tests-functional: tests-functional-prerequisites check-super-isalive
+	@echo "Vamos iniciar a execucao dos testes..."
+	@cd tests/functional && SEI_HOST=$(SEI_HOST) ./testes.sh
+
+
+# roda desde o ajuste de data inicial e criacao do ambiente e tb os testes
+# caso encontre algum erro nos testes executa td novamente em loop
+tests-functional-loop: tests-functional-prerequisites
+	@echo "Vamos iniciar a execucao completa com loop"
+	@cd tests/functional && ./testes-completo-loop.sh
+
+# Executa testes no postman. NecessÃ¡rio a variÃ¡vel NEWMAN_BASEURL apontando
 # para ambiente correto exemplo: 
 # NEWMAN_BASEURL=https://localhost:8000 make tests-api
 tests-api: tests-up
 	@echo "Substituindo as envs para o Newman"
 	@envsubst < tests/Postman/SEI.postman_environment.json > tests/Postman/SEI.postman_environment_substituido.json
-	@echo "Vamos iniciar a execução do postman/newman"
+	@echo "Vamos iniciar a execuÃ§Ã£o do postman/newman"
 	@docker run --network="host" -t -v $(shell pwd)/tests/Postman:/etc/newman dannydainton/htmlextra run Wssei-Tests.postman_collection.json\
 	        --environment SEI.postman_environment_substituido.json\
             --working-dir .\
@@ -223,7 +235,7 @@ help:
 	@grep -E '^[a-zA-Z_-]+[[:space:]]*:.*?## .*$$' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 cria_json_compatibilidade:
-	$(shell ./gerar_json_compatibilidade.sh)
+	$(shell ./scripts/gerar_json_compatibilidade.sh)
 
 # Prepara diretorio temporario usado por Selenium/uploads.
 funcional-prepare-tmp:

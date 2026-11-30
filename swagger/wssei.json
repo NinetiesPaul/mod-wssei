@@ -20,19 +20,19 @@
   },
   "servers": [
     {
-      "url": "http://sei.orgao1.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
+      "url": "https://sei.orgao1.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
     },
     {
-      "url": "http://sei.orgao2.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
+      "url": "https://sei.orgao2.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
     },
     {
-      "url": "http://sei.orgao3.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
+      "url": "https://sei.orgao3.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
     },
     {
-      "url": "http://sei.orgao4.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
+      "url": "https://sei.orgao4.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
     },
      {
-      "url": "http://sei.orgao5.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
+      "url": "https://sei.orgao5.tramita.processoeletronico.gov.br/sei/modulos/wssei/controlador_ws.php/api/v2"
     }
   ],
   "security": [
@@ -1801,6 +1801,67 @@
         }
       }
     },
+    "/documento/interno/formatado/consultar/{protocolo_formatado}": {
+      "get": {
+        "tags": [
+          "Documento"
+        ],
+        "summary": "Consultar Documento Interno pelo Protocolo Formatado",
+        "description": "Retorna os metadados do Documento Interno a partir do número do documento (protocolo formatado), como em /documento/interno/consultar",
+        "operationId": "consultarDocumentoInternoFormatado",
+        "parameters": [
+          {
+            "name": "protocolo_formatado",
+            "in": "path",
+            "description": "[obrigatório][string] Recebe o protocolo formatado (número SEI) do documento",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "0000123"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "[obrigatório][string] Recebe o token de autenticação",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unidade",
+            "in": "header",
+            "description": "[opcional][int] Recebe o id da unidade para manter ou alterar a unidade da sessão",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sucesso": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DocumentoInternoMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/documento/linkedicao": {
       "post": {
         "tags": [
@@ -2301,6 +2362,11 @@
                     "description": "[opcional][string] Identificador do documento na árvore do processo",
                     "example": "669"
                   },
+                  "nomeArvore": {
+                    "type": "string",
+                    "description": "[opcional][string] Nome na árvore, exibido após o tipo e o número do documento na árvore do processo",
+                    "example": "Ofício de resposta"
+                  },
                   "idSerie": {
                     "type": "integer",
                     "description": "[obrigatório][int] Id do tipo de documento",
@@ -2448,6 +2514,11 @@
                     "type": "string",
                     "description": "[opcional][string] Identificador do documento na árvore do processo",
                     "example": "668"
+                  },
+                  "nomeArvore": {
+                    "type": "string",
+                    "description": "[opcional][string] Nome na árvore, exibido após o tipo e o número do documento na árvore do processo",
+                    "example": "Ofício de resposta"
                   },
                   "idSerie": {
                     "type": "integer",
@@ -5774,6 +5845,97 @@
         }
       }
     },
+    "/bloco/assinatura/assinar/documentos": {
+      "post": {
+        "tags": [
+          "Bloco"
+        ],
+        "summary": "Assinar Documentos",
+        "description": "Realiza a assinatura dos Documentos informados, sem precisar de um Bloco de Assinatura",
+        "operationId": "assinarDocumentosSemBloco",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "header",
+            "description": "[obrigatório][string] Recebe o token de autenticação",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unidade",
+            "in": "header",
+            "description": "[opcional][int] Recebe o id da unidade para manter ou alterar a unidade da sessão",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orgao": {
+                    "type": "integer",
+                    "description": "[obrigatório][int] Recebe o Id do órgão",
+                    "example": 0
+                  },
+                  "cargo": {
+                    "type": "string",
+                    "description": "[obrigatório][string] Recebe o cargo do usuário",
+                    "example": "DTI"
+                  },
+                  "login": {
+                    "type": "string",
+                    "description": "[obrigatório][string] Recebe o login do usuário",
+                    "example": "teste"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "description": "[obrigatório][string] Recebe a senha do usuário",
+                    "example": "teste"
+                  },
+                  "usuario": {
+                    "type": "integer",
+                    "description": "[obrigatório][int] Recebe o Id do usuário",
+                    "example": 100000001
+                  },
+                  "documentos": {
+                    "type": "string",
+                    "description": "[obrigatório][string] Recebe os Id's dos documentos separados por \",\"",
+                    "example": "2,3"
+                  }
+                },
+                "required": [
+                  "orgao",
+                  "cargo",
+                  "login",
+                  "senha",
+                  "usuario",
+                  "documentos"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/bloco/assinatura/{bloco}/documentos/retirar": {
       "post": {
         "tags": [
@@ -8004,6 +8166,87 @@
                     "total": {
                       "type": "string",
                       "example": "2"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/processo/{protocolo}/relacionamentos": {
+      "get": {
+        "tags": [
+          "Processo"
+        ],
+        "summary": "Listar Processos Relacionados",
+        "description": "Retorna os processos relacionados ao processo informado",
+        "operationId": "listarProcessosRelacionados",
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "description": "[obrigatório][int] Recebe o id do processo",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "description": "[obrigatório][string] Recebe o token de autenticação",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unidade",
+            "in": "header",
+            "description": "[opcional][int] Recebe o id da unidade para manter ou alterar a unidade da sessão",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sucesso": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "idProcedimento": {
+                            "type": "string",
+                            "example": "17"
+                          },
+                          "numero": {
+                            "type": "string",
+                            "example": "99990.000009/2021-41"
+                          },
+                          "tipoProcesso": {
+                            "type": "string",
+                            "example": "Acesso à Informação: Demanda do e-SIC"
+                          },
+                          "descricao": {
+                            "type": "string",
+                            "example": "Pedido de acesso à informação"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -11588,12 +11831,11 @@
                   },
                   "marcador": {
                     "type": "integer",
-                    "description": "[opcional][int] Recebe o id do marcador",
+                    "description": "[obrigatório][int] Recebe o id do marcador",
                     "example": 1
                   }
                 },
                 "required": [
-                  "texto",
                   "marcador"
                 ]
               }
@@ -11714,6 +11956,24 @@
             "in": "path",
             "description": "[obrigatório][int] Recebe o id do processo",
             "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "[opcional][int] Recebe o limite de registros da paginação",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "[opcional][int] Recebe a página de inicio da paginação",
+            "required": false,
             "schema": {
               "type": "integer"
             }

@@ -9,12 +9,12 @@
 class MdWsSeiRest extends SeiIntegracao
 {
     const NOME_MODULO = "MdWsSeiRest";
-    const VERSAO_MODULO = "3.0.4";
+    const VERSAO_MODULO = "3.0.6";
 
     // A partir da versão 3.0.0, o módulo de integração do SEI com o PEN não será mais compatível com o SEI 5.0.x
     const COMPATIBILIDADE_MODULO_SEI = array(
       // Versões SEI
-      '5.0.0','5.0.1','5.0.2','5.0.3','5.0.4','5.1.0'
+      '5.0.0','5.0.1','5.0.2','5.0.3','5.0.4','5.0.5','5.0.6','5.1.0', '6.0.0'
   );
 
   public function getNome()
@@ -125,8 +125,11 @@ class MdWsSeiRest extends SeiIntegracao
       }
 
     }
-        
-      $strmensagemErro = InfraException::inspecionar($e);
+      $strmensagemErro = "Exceção salva no SEI";
+      if (!ConfiguracaoSEI::getInstance()->getValor('SEI', 'Producao')){
+        $strmensagemErro = InfraException::inspecionar($e);
+      }
+      LogSEI::getInstance()->gravar(InfraException::inspecionar($e), LogSEI::$ERRO);
       return array(
               "sucesso" => false,
               "mensagem" => MdWsSeiRest::dataToUtf8($mensagem),
